@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>修仙之路</title>
+
+<style>
+body {
+    margin: 0;
+    background: url("https://picsum.photos/1600/900?blur=3") no-repeat center center fixed;
+    background-size: cover;
+    font-family: "KaiTi", serif;
+    color: #f5e6c8;
+}
+
+#game {
+    max-width: 700px;
+    margin: 50px auto;
+    background: rgba(0,0,0,0.65);
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 0 30px rgba(0,0,0,0.8);
+}
+
+h2 {
+    text-align: center;
+    color: #ffd700;
+}
+
+#text {
+    min-height: 120px;
+    line-height: 1.8;
+    font-size: 18px;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border: none;
+    border-radius: 8px;
+    background: linear-gradient(45deg, #3a2f1f, #6b5b3e);
+    color: #f5e6c8;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #d4af37;
+    color: #000;
+}
+
+#status {
+    margin-top: 15px;
+    padding: 10px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+    <h2>修仙之路</h2>
+    <p id="text"></p>
+    <div id="choices"></div>
+    <div id="status"></div>
+</div>
+
+<script>
+// 玩家数据
+let player = {
+    hp: 100,
+    attack: 10,
+    morality: 0
+};
+
+// 打字机效果
+function typeText(text, callback) {
+    let i = 0;
+    const el = document.getElementById("text");
+    el.innerText = "";
+
+    function typing() {
+        if (i < text.length) {
+            el.innerText += text[i];
+            i++;
+            setTimeout(typing, 30);
+        } else if (callback) {
+            callback();
+        }
+    }
+    typing();
+}
+
+// 剧情
+const story = {
+    start: {
+        text: "你本是凡人，偶然在山中捡到一枚残破玉简。夜深之时，它竟散发出微光……",
+        choices: [
+            { text: "触碰玉简", next: "study" },
+            { text: "卖掉换钱", next: "sell" }
+        ]
+    },
+
+    study: {
+        text: "一股神识涌入脑海，你踏入修行之路！",
+        effect: () => player.attack += 5,
+        choices: [
+            { text: "闭关修炼", next: "train" },
+            { text: "外出历练", next: "adventure" }
+        ]
+    },
+
+    sell: {
+        text: "你卖掉玉简，换得银两，从此平凡一生。",
+        choices: []
+    },
+
+    train: {
+        text: "你苦修数日，修为增长。",
+        effect: () => player.attack += 3,
+        choices: [
+            { text: "继续修炼", next: "train" },
+            { text: "下山", next: "adventure" }
+        ]
+    },
+
+    adventure: {
+        text: "你遇到一名重伤修士。",
+        choices: [
+            { text: "救他", next: "save" },
+            { text: "杀他夺宝", next: "kill" }
+        ]
+    },
+
+    save: {
+        text: "你救了他，他传你功法。",
+        effect: () => player.morality += 1,
+        choices: []
+    },
+
+    kill: {
+        text: "你杀人夺宝，实力大增，但道心受损。",
+        effect: () => {
+            player.attack += 10;
+            player.morality -= 1;
+        },
+        choices: []
+    }
+};
+
+let current = "start";
+
+// 渲染
+function render() {
+    const node = story[current];
+
+    if (node.effect) node.effect();
+
+    typeText(node.text, () => {
+        const choicesDiv = document.getElementById("choices");
+        choicesDiv.innerHTML = "";
+
+        if (node.choices.length === 0) {
+            choicesDiv.innerHTML = "<p>【故事结束】刷新重新开始</p>";
+            return;
+        }
+
+        node.choices.forEach(choice => {
+            const btn = document.createElement("button");
+            btn.innerText = choice.text;
+            btn.onclick = () => {
+                current = choice.next;
+                render();
+            };
+            choicesDiv.appendChild(btn);
+        });
+    });
+
+    document.getElementById("status").innerText =
+        `❤️生命:${player.hp} | ⚔攻击:${player.attack} | ☯道心:${player.morality}`;
+}
+
+// 启动
+render();
+</script>
+
+</body>
+</html>
